@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 from urllib.request import Request, urlopen
 
+from shapely.affinity import scale
 from trimesh import load
 from trimesh.path import Path2D
 
@@ -17,6 +18,8 @@ def map_svg_to_shape(source: str | Path) -> Shape:
 
     Closed paths in the SVG are converted to filled polygons. Open paths
     and decorative elements (text, images, gradients) are ignored.
+    The SVG Y axis points downwards, so Y coordinates are negated to keep the
+    drawing upright.
     ``source`` can be a local file path or an ``http``/``https`` URL.
 
     Parameters
@@ -42,4 +45,9 @@ def map_svg_to_shape(source: str | Path) -> Shape:
     else:
         path = cast(Path2D, load(source))
 
-    return map_geometries_to_shape(list(path.polygons_full))
+    return map_geometries_to_shape(
+        [
+            scale(polygon, xfact=1, yfact=-1, origin=(0, 0))
+            for polygon in path.polygons_full
+        ]
+    )
