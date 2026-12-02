@@ -11,6 +11,12 @@ __all__ = [
     "path_extrude_shape",
     "linear_slice_shape",
     "mirror_shape",
+    "outline_shape",
+    "OutlineAlignment",
+    "OutlineRange",
+    "center_alignment",
+    "inside_alignment",
+    "outside_alignment",
     "pull_shape",
     "push_shape",
     "radial_extrude_shape",
@@ -41,6 +47,14 @@ from .extrusion_strategies import resize_sweep, reverse_sweep, rotate_sweep, sca
 from .path_extrude_shape import path_extrude_shape
 from .linear_slice_shape import linear_slice_shape
 from .mirror_shape import mirror_shape
+from .outline_alignments import (
+    OutlineAlignment,
+    OutlineRange,
+    center_alignment,
+    inside_alignment,
+    outside_alignment,
+)
+from .outline_shape import outline_shape
 from .pull_shape import pull_shape
 from .push_shape import push_shape
 from .radial_extrude_shape import radial_extrude_shape

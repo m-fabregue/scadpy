@@ -15,7 +15,7 @@ from scadpy.core.assembly import Assembly
 if TYPE_CHECKING:
     from IPython.core.display import HTML
 
-    from scadpy import Color, Part, Solid, TopologyFilter
+    from scadpy import Color, OutlineAlignment, Part, Solid, TopologyFilter
 
 
 @final
@@ -1395,6 +1395,112 @@ class Shape(Assembly[Polygon]):
 
         return linear_slice_shape(
             shape=self, thickness=thickness, direction=direction, pivot=pivot
+        )
+
+    def outline(
+        self: Self,
+        thickness: float,
+        alignment: OutlineAlignment | None = None,
+        part_filter: TopologyFilter[Shape] | None = None,
+    ) -> Shape:
+        """Extract the rings of this shape as bands of a given thickness.
+
+        See :func:`outline_shape` for parameter documentation.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from scadpy import (
+        ...     concat_shape, inside_alignment, outside_alignment, square,
+        ... )
+        >>> from scadpy.color.constants import RED
+
+        >>> # a frame: an exterior ring and a hole, 3 units apart
+        >>> frame = square(10) - square(4)
+
+        >>> # centered by default: one annular band per ring
+        >>> bands = frame.outline(1)
+        >>> bands.bounds
+        array([-5.5, -5.5,  5.5,  5.5])
+        >>> bands.ring_to_part
+        array([0, 0, 1, 1])
+        >>> bands.ring_types
+        array(['exterior', 'interior', 'exterior', 'interior'], dtype=object)
+
+        .. render-example::
+            :name: outline_shape
+            :example: frame.outline(1)
+            :ghost: frame
+
+        >>> # inside: the bands never leave the original shape
+        >>> frame.outline(1, alignment=inside_alignment()).bounds
+        array([-5., -5.,  5.,  5.])
+
+        .. render-example::
+            :name: outline_shape_inside
+            :example: frame.outline(1, alignment=inside_alignment())
+            :ghost: frame
+
+        >>> # outside: the bands surround the shape
+        >>> frame.outline(1, alignment=outside_alignment()).bounds
+        array([-6., -6.,  6.,  6.])
+
+        .. render-example::
+            :name: outline_shape_outside
+            :example: frame.outline(1, alignment=outside_alignment())
+            :ghost: frame
+
+        >>> # offset: the band starts 2 away from the ring instead of on it
+        >>> offset_band = frame.fill().outline(
+        ...     1, alignment=outside_alignment(offset=2)
+        ... )
+        >>> offset_band.bounds
+        array([-8., -8.,  8.,  8.])
+
+        .. render-example::
+            :name: outline_shape_outside_offset
+            :example: frame.fill().outline(1, alignment=outside_alignment(offset=2))
+            :ghost: frame
+
+        >>> # overlapping bands are merged: 2 inside on a 3-wide frame fills it
+        >>> frame.outline(2, alignment=inside_alignment()).ring_to_part
+        array([0, 0])
+
+        >>> # only the exterior ring: outline the filled shape
+        >>> exterior_band = frame.fill().outline(1)
+        >>> exterior_band.ring_to_part
+        array([0, 0])
+
+        .. render-example::
+            :name: outline_shape_exterior_only
+            :example: frame.fill().outline(1)
+            :ghost: frame
+
+        >>> # only some parts
+        >>> two_squares = concat_shape(
+        ...     shapes=[square(4), square(4).translate([10, 0])]
+        ... )
+        >>> two_squares.outline(1, part_filter=np.array([True, False])).bounds
+        array([-2.5, -2.5,  2.5,  2.5])
+
+        >>> # each band keeps the color of its part
+        >>> frame.color(RED).outline(1).part_colors
+        array([[0.9, 0.1, 0.1, 1. ],
+               [0.9, 0.1, 0.1, 1. ]])
+
+        >>> # invalid thickness
+        >>> frame.outline(0)
+        Traceback (most recent call last):
+        ...
+        ValueError: thickness must be positive, got 0
+        """
+        from scadpy import outline_shape
+
+        return outline_shape(
+            shape=self,
+            thickness=thickness,
+            alignment=alignment,
+            part_filter=part_filter,
         )
 
     def radial_extrude(

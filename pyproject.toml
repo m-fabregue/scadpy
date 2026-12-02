@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ScadPy"
-version = "0.4.37"
+version = "0.4.38"
 description = "Parametric 2D/3D CAD modeling in pure Python — fluent API, boolean operations, built on Shapely and trimesh"
 requires-python = ">= 3.12"
 authors = [{ name = "m-fabregue" }]
@@ -73,6 +73,7 @@ sources = [
     "scadpy/core/assembly/types/topology_filter.py",
     "scadpy/d2/shape/primitives/",
     "scadpy/d2/shape/transformations/extrusion_strategies/",
+    "scadpy/d2/shape/transformations/outline_alignments/",
     "scadpy/d2/shape/types/shape.py",
     "scadpy/d3/solid/primitives/",
     "scadpy/d3/solid/types/solid.py",
