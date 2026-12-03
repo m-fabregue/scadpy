@@ -1400,7 +1400,7 @@ class Shape(Assembly[Polygon]):
     def outline(
         self: Self,
         thickness: float,
-        alignment: OutlineAlignment | None = None,
+        strategy: OutlineAlignment | None = None,
         part_filter: TopologyFilter[Shape] | None = None,
     ) -> Shape:
         """Extract the rings of this shape as bands of a given thickness.
@@ -1411,7 +1411,11 @@ class Shape(Assembly[Polygon]):
         --------
         >>> import numpy as np
         >>> from scadpy import (
-        ...     concat_shape, inside_alignment, outside_alignment, square,
+        ...     center_alignment,
+        ...     concat_shape,
+        ...     inside_alignment,
+        ...     outside_alignment,
+        ...     square,
         ... )
         >>> from scadpy.color.constants import RED
 
@@ -1433,37 +1437,44 @@ class Shape(Assembly[Polygon]):
             :ghost: frame
 
         >>> # inside: the bands never leave the original shape
-        >>> frame.outline(1, alignment=inside_alignment()).bounds
+        >>> frame.outline(1, strategy=inside_alignment()).bounds
         array([-5., -5.,  5.,  5.])
 
         .. render-example::
             :name: outline_shape_inside
-            :example: frame.outline(1, alignment=inside_alignment())
+            :example: frame.outline(1, strategy=inside_alignment())
             :ghost: frame
 
         >>> # outside: the bands surround the shape
-        >>> frame.outline(1, alignment=outside_alignment()).bounds
+        >>> frame.outline(1, strategy=outside_alignment()).bounds
         array([-6., -6.,  6.,  6.])
 
         .. render-example::
             :name: outline_shape_outside
-            :example: frame.outline(1, alignment=outside_alignment())
+            :example: frame.outline(1, strategy=outside_alignment())
             :ghost: frame
 
         >>> # offset: the band starts 2 away from the ring instead of on it
         >>> offset_band = frame.fill().outline(
-        ...     1, alignment=outside_alignment(offset=2)
+        ...     1, strategy=outside_alignment(offset=2)
         ... )
         >>> offset_band.bounds
         array([-8., -8.,  8.,  8.])
 
         .. render-example::
             :name: outline_shape_outside_offset
-            :example: frame.fill().outline(1, alignment=outside_alignment(offset=2))
+            :example: frame.fill().outline(1, strategy=outside_alignment(offset=2))
             :ghost: frame
 
+        >>> # a centered band can be moved too: here its center is 2 away from the ring
+        >>> moved_band = frame.fill().outline(
+        ...     1, strategy=center_alignment(offset=2)
+        ... )
+        >>> moved_band.bounds
+        array([-7.5, -7.5,  7.5,  7.5])
+
         >>> # overlapping bands are merged: 2 inside on a 3-wide frame fills it
-        >>> frame.outline(2, alignment=inside_alignment()).ring_to_part
+        >>> frame.outline(2, strategy=inside_alignment()).ring_to_part
         array([0, 0])
 
         >>> # only the exterior ring: outline the filled shape
@@ -1499,7 +1510,7 @@ class Shape(Assembly[Polygon]):
         return outline_shape(
             shape=self,
             thickness=thickness,
-            alignment=alignment,
+            strategy=strategy,
             part_filter=part_filter,
         )
 

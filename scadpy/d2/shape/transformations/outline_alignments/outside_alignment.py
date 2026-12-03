@@ -16,18 +16,15 @@ def outside_alignment(offset: float = 0.0) -> Callable[[float], OutlineRange]:
     Parameters
     ----------
     offset : float, default=0.0
-        Distance between the ring and the nearest edge of the band. With ``0``
-        the band is attached to the ring.
+        Signed distance between the ring and the nearest edge of the band, going
+        away from the material. With ``0`` the band is attached to the ring. A
+        negative value moves the band back across the ring, so that it overlaps
+        it and goes into the material.
 
     Returns
     -------
     Callable[[float], OutlineRange]
-        A strategy for the ``alignment`` parameter of :func:`outline_shape`.
-
-    Raises
-    ------
-    ValueError
-        If ``offset`` is negative.
+        A strategy for the ``strategy`` parameter of :func:`outline_shape`.
 
     Examples
     --------
@@ -41,14 +38,10 @@ def outside_alignment(offset: float = 0.0) -> Callable[[float], OutlineRange]:
     >>> outside_alignment(offset=3)(2)
     OutlineRange(near=3.0, far=5.0)
 
-    >>> outside_alignment(offset=-1)
-    Traceback (most recent call last):
-    ...
-    ValueError: offset must be non-negative, got -1
+    >>> # the same band, overlapping the ring: 1 inside and 1 outside
+    >>> outside_alignment(offset=-1)(2)
+    OutlineRange(near=-1.0, far=1.0)
     """
-    if offset < 0:
-        raise ValueError(f"offset must be non-negative, got {offset}")
-
     return lambda thickness: OutlineRange(
         near=float(offset), far=float(offset + thickness)
     )

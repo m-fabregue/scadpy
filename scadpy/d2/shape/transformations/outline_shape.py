@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 def outline_shape(
     shape: Shape,
     thickness: float,
-    alignment: OutlineAlignment | None = None,
+    strategy: OutlineAlignment | None = None,
     part_filter: TopologyFilter[Shape] | None = None,
 ) -> Shape:
     """
@@ -29,13 +29,13 @@ def outline_shape(
         The input shape whose rings will be extracted.
     thickness : float
         The width of the bands, strictly positive.
-    alignment : OutlineAlignment | None, optional
+    strategy : OutlineAlignment | None, optional
         The strategy placing the bands relative to each ring, measured from the
-        material side: :func:`inside_alignment` keeps the bands within the shape,
+        material side: :func:`inside_alignment` puts the bands within the shape,
         :func:`center_alignment` puts half of the thickness on each side and
-        :func:`outside_alignment` puts all of it outside. The first and last
-        accept an ``offset`` to detach the bands from the rings. If None, the
-        bands are centered, like :func:`center_alignment`.
+        :func:`outside_alignment` puts all of it outside. All three accept an
+        ``offset`` to move the bands away from the rings, in either direction. If None, the bands are
+        centered on the rings, like :func:`center_alignment`.
     part_filter : TopologyFilter[Shape] | None, optional
         A boolean mask selecting which parts to outline. If None, all parts are
         outlined. Unselected parts disappear from the result.
@@ -54,7 +54,12 @@ def outline_shape(
     --------
     >>> import numpy as np
     >>> from scadpy import (
-    ...     concat_shape, inside_alignment, outline_shape, outside_alignment, square,
+    ...     center_alignment,
+    ...     concat_shape,
+    ...     inside_alignment,
+    ...     outline_shape,
+    ...     outside_alignment,
+    ...     square,
     ... )
     >>> from scadpy.color.constants import RED
 
@@ -72,13 +77,13 @@ def outline_shape(
 
     >>> # inside: the bands never leave the original shape
     >>> outline_shape(
-    ...     shape=frame, thickness=1, alignment=inside_alignment()
+    ...     shape=frame, thickness=1, strategy=inside_alignment()
     ... ).bounds
     array([-5., -5.,  5.,  5.])
 
     >>> # outside: the bands surround the shape
     >>> outline_shape(
-    ...     shape=frame, thickness=1, alignment=outside_alignment()
+    ...     shape=frame, thickness=1, strategy=outside_alignment()
     ... ).bounds
     array([-6., -6.,  6.,  6.])
 
@@ -86,14 +91,23 @@ def outline_shape(
     >>> offset_band = outline_shape(
     ...     shape=frame.fill(),
     ...     thickness=1,
-    ...     alignment=outside_alignment(offset=2),
+    ...     strategy=outside_alignment(offset=2),
     ... )
     >>> offset_band.bounds
     array([-8., -8.,  8.,  8.])
 
+    >>> # a centered band can be moved too: here its center is 2 away from the ring
+    >>> moved_band = outline_shape(
+    ...     shape=frame.fill(),
+    ...     thickness=1,
+    ...     strategy=center_alignment(offset=2),
+    ... )
+    >>> moved_band.bounds
+    array([-7.5, -7.5,  7.5,  7.5])
+
     >>> # overlapping bands are merged: 2 inside on a 3-wide frame fills it
     >>> outline_shape(
-    ...     shape=frame, thickness=2, alignment=inside_alignment()
+    ...     shape=frame, thickness=2, strategy=inside_alignment()
     ... ).ring_to_part
     array([0, 0])
 
@@ -131,7 +145,7 @@ def outline_shape(
 
     # growing moves exterior rings outward and holes inward, shrinking does the
     # opposite, so the difference of the two is the band along every ring
-    band = (alignment or center_alignment())(thickness)
+    band = (strategy or center_alignment())(thickness)
 
     return subtract_shape(
         to_be_subtracted=grow_shape(

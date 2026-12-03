@@ -199,7 +199,7 @@ s.linear_cut(axis=x())          # pivot=0
 s.linear_pattern(counts=4, steps=x(3))        # counts=[nx, ny], steps=[sx, sy]
 s.linear_slice(thickness=2, direction=x())  # pivot=0, part_filter=None
 s.mirror(normal=[1, 0])          # pivot=0
-s.outline(thickness=1.0)         # alignment=None (centered), part_filter=None
+s.outline(thickness=1.0)         # strategy=None (centered), part_filter=None
 s.pull(distance=1.0)             # pivot=0, vertex_filter=None
 s.push(distance=1.0)             # pivot=0, vertex_filter=None
 s.radial_pattern(count=6)        # angle=360, pivot=0
@@ -249,10 +249,10 @@ rotate_sweep(angle=360)                 # start_angle=0.0
 resize_sweep(end_size=[2, 4])           # start_size=None
 reverse_sweep(strategy=scale_sweep(3))
 
-# outline alignments (for outline alignment= parameter)
-inside_alignment(offset=1.0)          # offset=0.0
-center_alignment()
-outside_alignment(offset=1.0)         # offset=0.0
+# outline alignments (for outline strategy= parameter)
+inside_alignment(offset=1.0)          # offset=0.0, signed: < 0 overlaps the ring
+center_alignment(offset=0.0)          # offset=0.0, signed: > 0 away from the material
+outside_alignment(offset=1.0)         # offset=0.0, signed: < 0 overlaps the ring
 
 # export
 s.to_dxf_file("output.dxf")
