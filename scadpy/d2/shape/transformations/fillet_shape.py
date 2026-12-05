@@ -59,6 +59,11 @@ def fillet_shape(
 
     >>> sq = square(4)
 
+    >>> # the corners of a hole are concave: they are rounded too
+    >>> frame = fillet_shape(shape=square(6) - square(2), size=0.5, segment_count=4)
+    >>> frame.vertex_to_ring.tolist().count(1) > 4
+    True
+
     >>> # wrong size length raises ValueError
     >>> fillet_shape(
     ...     sq, size=np.array([0.5, 0.5, 0.5])

@@ -15,9 +15,9 @@ def are_shape_vertices_convex(
     """
     For each vertex in the shape, return whether it is convex.
 
-    A vertex is convex if the shape turns left at that vertex on an exterior
-    ring (counter-clockwise winding). Concave vertices turn right. Interior
-    rings have their orientation inverted accordingly.
+    A vertex is convex if the material forms an angle below 180 degrees there.
+    Exterior rings are counter-clockwise and interior rings clockwise, so a
+    left turn is convex on every ring: the corners of a hole are concave.
 
     Use :func:`get_shape_vertex_angles` to get the magnitude of the turning
     angle independently of convexity.
@@ -32,6 +32,14 @@ def are_shape_vertices_convex(
     NDArray[np.bool_]
         1D boolean array of shape (n_vertices,). True if convex, False if concave.
 
+    Examples
+    --------
+    >>> from scadpy import are_shape_vertices_convex, square
+
+    >>> # a frame: the 4 outer corners are convex, the 4 corners of the hole are concave
+    >>> frame = square(6) - square(2)
+    >>> are_shape_vertices_convex(frame)
+    array([ True,  True,  True,  True, False, False, False, False])
     """
     vertex_neighborhoods = shape.vertex_to_neighbor_vertex
     coords = shape.vertex_coordinates
@@ -50,12 +58,5 @@ def are_shape_vertices_convex(
     cross = v_in[:, 0] * v_out[:, 1] - v_in[:, 1] * v_out[:, 0]
 
     is_convex = cross > 0
-
-    # interior rings (CW in shapely) have inverted orientation — flip convexity
-    ring_types = shape.ring_types
-    vertex_to_ring = shape.vertex_to_ring
-    vertex_ring_indices = vertex_to_ring
-    is_interior = ring_types[vertex_ring_indices] == "interior"
-    is_convex = np.where(is_interior, ~is_convex, is_convex)
 
     return is_convex
